@@ -91,35 +91,65 @@ maintainer-only `docs/meta/` merely to import QA.
 
 The dedicated [Code Clone Detection](CODE_CLONES.md) guide covers the enforced
 clone-review policy, exception lifecycle, both adoption workflows, and optional
-manual embedding audits. `just clone-check` is included in `just check`.
+manual embedding audits. `just gate-clones` is included in `just gate-static`.
 
 Local and CI verification must share the same command surface. CI should call
 `just` recipes instead of reimplementing local checks in workflow YAML.
 
-- `just check` is the static gate: formatting, one Ruff pass with security and explicit
+- `just gate-static` is the static gate: formatting, one Ruff pass with security and explicit
   preview rules and per-file production-print exceptions, types, import
   contracts, Tach module boundaries, GitHub Actions lint, dependency hygiene,
   suppression budgets, compile checks, dead-code checks, lockfile sync,
   supply-chain pin checks, and packaging smoke. Standalone preview-complexity
   and print lint recipes do not need to be added to the aggregate gate.
-- `just crap-check` enforces independent Radon CC <= 10 and CRAP <= 30 limits
+- `just gate-crap` enforces independent Radon CC <= 10 and CRAP <= 30 limits
   for every production function. It runs the fast unit lane with coverage once
   and evaluates both limits from the same function metrics.
 - Coverage is measured as CRAP input, not as a standalone blocking floor.
-- `just integration` checks installed QA tools and command wiring through
-  isolated offline fixtures. It is included in `just verify` and the CI test job.
-- `just mutation-check` is the slow mutation-testing gate for test-suite
+- `just gate-integration` checks installed QA tools and command wiring through
+  isolated offline fixtures. It is included in `just gate-full` and the CI test job.
+- `just check-mutation` is the slow mutation-testing gate for test-suite
   strength; it is an optional manual audit, not a default gate to copy blindly.
-- `just deps-audit` is the locked dependency vulnerability gate.
-- `just runtime-smoke` is the container runtime gate: it depends on
+- `just gate-deps-vuln` is the locked dependency vulnerability gate.
+- `just gate-runtime-smoke` is the container runtime gate: it depends on
   Docker/Compose validation, builds the image, starts the service, waits for
   health, and exercises a real installed command or protocol.
-- `just verify` runs `check`, `crap-check`, `integration`, `deps-audit`, and
-  `runtime-smoke`. Do not add separate `unit` or `docker-build` steps to full
+- `just gate-full` runs `gate-static`, `gate-crap`, `gate-integration`, `gate-deps-vuln`, and
+  `gate-runtime-smoke`. Do not add separate `check-unit` or `docker-build` steps to full
   verification; those remain useful standalone recipes for focused checks.
 
 Do not weaken, skip, or locally suppress gates to make a change pass. If a gate
 is wrong, change the gate deliberately and explain why in the same change.
+
+### Extended Design Reports
+
+**Advisory only:** Run `just report-fitness` on request after the applicable hard
+gates pass. It does not rerun tests, builds, or the clone gate. It writes two
+Git-ignored JSON reports for production Python:
+
+- **PySCN:** complexity, nesting, potentially unreachable code, class coupling
+  and cohesion, the import graph, and module communities. Inspect
+  `system.dependency_analysis` for cycles and longest paths; check for
+  unresolved imports before interpreting the graph.
+- **smellcheck:** code, design, and architecture smells down to info severity,
+  including method count (SC301, including private methods), inheritance,
+  coupling, and unnecessary delegation. SC602 and SC701 are excluded from
+  this report because Ruff already gates bare or swallowed exceptions and
+  mutable defaults.
+
+Filter the reports by the code or design question under review, and group
+related findings before investigating their locations. A class with many
+methods may have one cohesive responsibility; an adapter whose methods mostly
+delegate may still translate errors or protect a boundary. Change code when
+inspection identifies a concrete problem. Do not chase a clean report, a
+summary score, or an analyzer's suggested refactor. An unsuccessful scan is
+not evidence of no findings.
+
+When transferring this recipe, carry its locked `fitness` dependency group
+and use the target's actual production source roots. Do not add it to
+`gate-static`, `gate-full`, or required CI.
+
+### Hard Gate Configuration
 
 Treat the radon-backed CRAP calculation as the authoritative complexity model.
 Ruff complexity rules are still blocking because they are cheap and catch some
@@ -127,13 +157,13 @@ bad shapes early, but they are not the source of truth for formulas or quality
 decisions. Ruff's complexity signal is narrower; it can miss complexity from
 boolean expressions, comprehensions, conditional expressions, and other Python
 constructs that radon counts. When discussing or tuning CRAP, use the
-radon-based complexity value from `just crap-check` / `scripts/crap_gate.py`,
+radon-based complexity value from `just gate-crap` / `scripts/crap_gate.py`,
 not Ruff's C901 score.
 
 The Radon CC ceiling is independent of coverage. A fully covered function has
 CRAP equal to CC, so CRAP <= 30 alone still allows CC 30. Enforce CC <= 10 as
 well; do not compute a second function inventory or repeat covered tests to do
-so. The limits are explicit in the shared `crap-check` recipe, used locally
+so. The limits are explicit in the shared `gate-crap` recipe, used locally
 and in CI.
 
 Enable Ruff's native `S` security rules in the main lint pass. Dependency audits
@@ -182,7 +212,7 @@ As the project gains real behavior, add narrow project-specific boundary checks
 instead of broad heuristic lint. Good examples are import-boundary scripts,
 configuration schema validators, generated-artifact provenance checks, source
 span budgets, and installer/unit-file validation. Keep these checks small,
-deterministic, and wired through `just check`.
+deterministic, and wired through `just gate-static`.
 
 Use import-linter and Tach together. Import-linter is best for named semantic
 contracts such as "core must not import CLI" or "persistence must not know the
@@ -214,10 +244,10 @@ Slow or live-service integration tests need an explicit separate lane as the
 project grows; do not silently drop offline checks when introducing that lane.
 
 When slow tests become expensive enough to hide signal in the fast PR lane, move
-them to an explicit scheduled or manual slow workflow. Keep `check`,
-`crap-check`, and offline integration gates blocking on ordinary PRs; use the
+them to an explicit scheduled or manual slow workflow. Keep `gate-static`,
+`gate-crap`, and offline integration gates blocking on ordinary PRs; use the
 slow lane for backend matrices, statistical tests, live integrations, and soak
-checks. `crap-check` should collect coverage from the same fast lane, not from
+checks. `gate-crap` should collect coverage from the same fast lane, not from
 slow or live tests. Add focused tests only when a concrete behavior or risk
 requires them; do not mechanically expand tests to duplicate gate validation.
 Docs-only changes should not spend CI on runtime-affecting gates. On protected
@@ -285,13 +315,13 @@ aligned with the lockfile.
 Run a locked dependency vulnerability audit from local and CI gates:
 
 ```bash
-just deps-audit
+just gate-deps-vuln
 ```
 
 This audits the resolved lockfile instead of a hand-written requirements view.
 Keep scheduled lockfile vulnerability scans, such as OSV-Scanner, as a second
 signal for long-lived pinned dependencies. Scheduled scans can be detection-only
-when fixes require deliberate coordination, while `just deps-audit` remains the
+when fixes require deliberate coordination, while `just gate-deps-vuln` remains the
 developer-facing gate.
 
 If Vulture needs exceptions, prefer an explicit reviewed whitelist file over
@@ -338,7 +368,7 @@ Docker is a default layer in this template, not a requirement for every project
 created from it. For non-Docker services, remove `Dockerfile`, Compose and
 `.dockerignore` files, Docker Just recipes, `tests/test_runtime_smoke.py`,
 Docker from README requirements and agent instructions, Docker-only
-dependencies in `verify`, Docker CI jobs and their entries in the aggregate
+dependencies in `gate-full`, Docker CI jobs and their entries in the aggregate
 `ci` job's `needs`, and Docker-only requirements in one deliberate adaptation.
 Keep Python QA, dependency, security and release gates, and retain or add the
 runtime smoke appropriate to the service.
@@ -434,7 +464,7 @@ dates, comparison links, and release PR updates.
 Validate release input before CI has to reject it:
 
 ```bash
-just release-check "feat(api): add import endpoint" pr-body.md
+just check-release-metadata "feat(api): add import endpoint" pr-body.md
 ```
 
 The release-note override is a `BEGIN_COMMIT_OVERRIDE` /

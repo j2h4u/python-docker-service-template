@@ -217,3 +217,4 @@ dev = [
     "tach>=0.35.0",
     "vulture>=2.16",
 ]
+fitness = ["smellcheck==0.4.0"]

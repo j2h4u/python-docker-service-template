@@ -32,7 +32,7 @@ def repository(tmp_path: Path) -> Path:
 
 def _release_check(repository: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["just", "release-check", *arguments],
+        ["just", "check-release-metadata", *arguments],
         cwd=repository,
         env={**os.environ, "UV_OFFLINE": "1"},
         capture_output=True,

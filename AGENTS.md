@@ -7,7 +7,7 @@ make a change pass.
   finding. Prefer native validators and focused audits; keep custom QA code and
   its existing checks proportional to actual risks.
 - Run each required test selection, analysis and build once per verification.
-- `just check` is the static gate: Ruff's main pass with security and explicit preview rules
+- `just gate-static` is the static gate: Ruff's main pass with security and explicit preview rules
   and per-file production-print exceptions, lock sync, types, imports, module
   boundaries, workflow lint, dependency hygiene, supply-chain pin checks,
   suppression budget, compile, dead-code checks, clone checking, and packaging
@@ -20,20 +20,21 @@ make a change pass.
   Ruff complexity is only an auxiliary lint signal.
 - Production typing rejects Unknown types and bare generics; keep source roots
   aligned with the production execution environment when adopting the template.
-- `just crap-check` enforces independent Radon CC <= 10 and CRAP <= 30 limits
+- `just gate-crap` enforces independent Radon CC <= 10 and CRAP <= 30 limits
   for every production function from one covered fast test run. Coverage is
   CRAP input, not a standalone floor; high coverage does not waive the CC limit.
-- `just verify` is the full local gate: `check`, `crap-check` (including its
-  fast unit lane with coverage), offline `integration`, `deps-audit`, and
-  `runtime-smoke`. Do not redundantly run `unit` or `docker-build` as part of
-  full verification.
-- `just integration` uses offline tools and isolated fixtures, not external
+- `just gate-full` runs `gate-static`, `gate-crap` (including fast unit tests
+  with coverage), offline `gate-integration`, `gate-deps-vuln`, and
+  `gate-runtime-smoke`. Do not add `check-unit` or `docker-build` to full
+  verification.
+- Run `just report-fitness` after the applicable gates pass when asked for an
+  extended code design report. Findings are advisory, not merge requirements.
+- `just gate-integration` uses offline tools and isolated fixtures, not external
   services.
-- `just deps-audit` must pass before claiming release or template baseline
+- `just gate-deps-vuln` must pass before claiming release or template baseline
   readiness.
-- `just runtime-smoke` must pass for Docker runtime changes.
-- `just runtime-smoke` depends on Docker/Compose validation and performs the
-  runtime image build; it is the Docker runtime gate.
+- `just gate-runtime-smoke` must pass for Docker runtime changes. It validates
+  Docker/Compose and builds the runtime image.
 - Use `uv` for this template. Keep `uv.lock` current and use hardlink mode
   outside Docker. When adopting QA into an existing project, preserve its
   package manager unless migration is explicitly in scope.
