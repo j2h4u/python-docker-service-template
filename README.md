@@ -186,8 +186,9 @@ Conventional Commit subjects because squash merges use that title as the
 release input. Use `feat:` for minor releases, `fix:` for patch fixes, and `!`
 for breaking major changes; maintenance work uses `chore:`, `refactor:`,
 `test:`, `ci:`, `docs:`, `build:`, or `style:`.
+The 72-character title limit does not apply to PRs authored by Dependabot.
 
-Every non-Dependabot commit in a PR must have a Conventional Commit subject.
+Every commit in a PR not authored by Dependabot must have a Conventional Commit subject.
 For multi-commit PRs, add a `BEGIN_COMMIT_OVERRIDE` / `END_COMMIT_OVERRIDE`
 block to the PR body; the block is required because the squash commit has only
 one title. Ordinary commit body bullets inside release input must be indented.
