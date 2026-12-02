@@ -32,7 +32,7 @@ so later agents can see what was already adapted.
 - [ ] If it does not use Docker, remove `Dockerfile`, `docker-compose.yml`,
   `.dockerignore`, Docker Just recipes, `tests/test_runtime_smoke.py`, Docker
   CI jobs, Docker from this README's requirements and agent instructions, and
-  Docker-only dependencies in `verify` and the aggregate CI job's `needs`.
+  Docker-only dependencies in `gate-full` and the aggregate CI job's `needs`.
   Keep Python QA, dependency, security, and release gates, and retain or add
   the service-appropriate runtime smoke.
 - [ ] Delete or rewrite `docs/meta/`; it describes this template repository,
@@ -41,9 +41,9 @@ so later agents can see what was already adapted.
   modules appear.
 - [ ] Adapt clone source roots and review inherited clone exceptions using
   [Code Clone Detection](docs/CODE_CLONES.md#adoption-and-review).
-- [ ] Keep `just mutation-check` available, then decide when it becomes a
+- [ ] Keep `just check-mutation` available, then decide when it becomes a
   required slow gate after real domain behavior and focused unit tests exist.
-- [ ] If the project uses `uv`, run `uv lock`, then `just verify`. Preserve
+- [ ] If the project uses `uv`, run `uv lock`, then `just gate-full`. Preserve
   Poetry, PDM, or another existing package manager when adopting QA; do not
   migrate implicitly.
 - [ ] Follow the GitHub security setup checklist in
@@ -82,17 +82,26 @@ for scope mapping, configuration conflicts, inherited debt and acceptance checks
 
 ## Gates
 
-`just verify` is the full local contract: static checks, independent Radon
-CC <= 10 and CRAP <= 30 limits from one covered fast unit run, offline integration tests,
-locked dependency vulnerability audit, and runtime smoke. The runtime smoke
-depends on Docker/Compose validation and performs the image build.
+Run `just --list` to see commands grouped by purpose. `gate-*` recipes make up
+the default verification suite. `check-*` recipes enforce a rule on demand,
+outside that suite. `report-*` recipes surface findings for review; those
+findings are not merge requirements. Build, run, and fix commands are separate
+operations.
 
-CI uses the same gate commands for code-affecting changes, split into separate
-jobs for clearer failures: `just check`, `just crap-check`, `just integration`,
-`just deps-audit`, and `just runtime-smoke`. CI adds the
-PR-only release-contract check and skips heavyweight jobs for documentation-only
-changes. `just mutation-check` stays a separate slow audit gate, not part of the
-default local or CI contract.
+`just gate-full` is the full local contract: static checks, independent Radon
+CC <= 10 and CRAP <= 30 limits from one covered fast unit run, offline
+integration tests, a locked dependency vulnerability audit, and runtime
+smoke. The runtime smoke validates Docker/Compose and builds the image.
+
+CI uses the same component gates for code-affecting changes, split into
+separate jobs: `gate-static`, `gate-crap`, `gate-integration`, `gate-deps-vuln`,
+and `gate-runtime-smoke`. CI adds the PR-only release-contract check and skips
+heavyweight jobs for documentation-only changes.
+
+**Advisory design report:** Run `just report-fitness` after the applicable hard gates
+pass. It writes production code and architecture indicators to
+`reports/fitness-*.tmp.json`. Use them to decide what warrants inspection, not
+what must be refactored. See [report interpretation](docs/BEST_PRACTICES.md#extended-design-reports).
 
 The static gate includes one Ruff pass with security and explicit preview
 complexity/refactor rules and per-file production-print exceptions, lockfile
@@ -101,40 +110,18 @@ import-linter, Tach module boundaries, actionlint, deptry,
 suppression-budget checks, compile checks, supply-chain pin checks, Vulture over
 source, scripts, and tests, clone review enforcement over production and QA
 scripts, and a packaging smoke that installs the locked wheel and runs its CLI
-from an empty external directory with isolated Python lookup. Pytest
-runs in strict mode. `preview-complexity-lint` and `print-lint` remain available
-as standalone diagnostics; `check` already covers those rules in its main Ruff
-pass.
+from an empty external directory with isolated Python lookup. Pytest runs in
+strict mode. Use `check-preview-complexity` and `check-production-prints` only
+for focused checks; `gate-static` already covers both in its main Ruff pass.
 
-Run the full contract with `just verify`. During iteration, run only the
-relevant recipes; `just unit` and `just docker-build` remain available as
-standalone commands but are already covered by the corresponding full-gate
-paths. Other useful standalone checks include:
+During iteration, run only the relevant recipes. Do not add `check-unit` or
+`docker-build` to a full verification: `gate-crap` already runs the fast unit
+tests and `gate-runtime-smoke` validates Docker/Compose and builds the image.
 
-```bash
-just check
-just crap-check
-just unit
-just integration
-just deps-audit
-just clone-check
-just clone-audit
-just mutation-check
-just docker-check
-just docker-build
-just runtime-smoke
-just release-check
-```
-
-Do not run `just unit` as an additional full-gate step: `crap-check` already
-runs the fast unit lane with coverage. Likewise, `runtime-smoke` already
-depends on Docker/Compose validation and builds the image; use `docker-build`
-only when that standalone build is the specific check needed.
-
-`just coverage` is a non-blocking diagnostic report. Coverage is a CRAP input,
+`just report-coverage` is a non-blocking diagnostic report. Coverage is a CRAP input,
 not a standalone quality floor.
 
-`just mutation-check` is a separate slow gate powered by mutmut. It validates
+`just check-mutation` is an on-demand check powered by mutmut. It validates
 that tests kill behavioral mutants, exports mutmut's CI statistics, and fails on
 survived mutants, missing test coverage for mutants, suspicious results,
 timeouts, interrupted runs, or segfaults.
@@ -206,7 +193,7 @@ block to the PR body; the block is required because the squash commit has only
 one title. Ordinary commit body bullets inside release input must be indented.
 Bullets directly following a `BREAKING CHANGE:` note may remain unindented;
 do not put a blank line between that note and its bullets.
-Run `just release-check "feat(api): add endpoint" pr-body.md`
+Run `just check-release-metadata "feat(api): add endpoint" pr-body.md`
 before pushing a PR that should feed the changelog. Release-please owns
 [CHANGELOG.md](CHANGELOG.md); review its generated release PR before merging it.
 

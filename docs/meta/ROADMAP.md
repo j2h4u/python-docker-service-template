@@ -39,6 +39,8 @@ for reusable QA policy.
 
 ## QA Gates
 
+- See the [Quality Gate Map](QUALITY_GATE_DESIGN.md) for current coverage,
+  gaps, and candidate checks for local use and CI.
 - Keep local and CI gates aligned through `just` recipes.
 - Keep Tach module-boundary checks and import-linter semantic contracts aligned
   without duplicating their responsibilities.

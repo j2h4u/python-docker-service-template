@@ -29,7 +29,7 @@ platforms before declaring integration ready.
 The two detectors provide complementary structural analyses. PySCN static
 data-flow Type-4 analysis is distinct from embedding inference.
 
-`just clone-check` runs inside `just check`, which CI already invokes. Install
+`just gate-clones` runs inside `just gate-static`, which CI already invokes. Install
 dependencies before checking; the gate runs installed locked tools. No
 additional CI job is needed. `scripts/clone_tools.py` holds pinned effective
 settings; `.clone-acceptances.json` records that policy and reviewed exceptions.
@@ -78,7 +78,7 @@ exception and reason in the PR. Agent review evaluates that reason; the script
 checks its presence and binding. As with other QA configuration, an agent able
 to edit policy remains inside the repository review trust boundary.
 
-Run `just clone-check` and inspect `.clone-reports/review.json`. It contains
+Run `just gate-clones` and inspect `.clone-reports/review.json`. It contains
 current findings, display locations, the current contract and candidate records
 with blank reasons. Copy only individually reviewed candidates into the
 acceptance file's `accepted` list and supply their reasons. The command never
@@ -154,7 +154,7 @@ as follow-up, not a prerequisite for enforcing the reported-finding contract.
 
 ## Manual Extended Audit
 
-`just clone-audit` is separate, offline by default, with explicit
+`just report-clones` is separate, offline by default, with explicit
 embedding/API opt-in. Use it at onboarding, before major reviews and after
 substantial restructuring. Include tests when appropriate and distinguish
 production, test and mixed findings.
@@ -172,9 +172,9 @@ verify controls actually honored by the pinned binary. Normal gates never
 invoke this mode. Do not promise unsupported provider quotas.
 
 ```bash
-just clone-check
-just clone-audit --include-tests
-just clone-audit --semantic --endpoint https://provider.example/v1/embeddings --model MODEL --timeout 180
+just gate-clones
+just report-clones --include-tests
+just report-clones --semantic --endpoint https://provider.example/v1/embeddings --model MODEL --timeout 180
 ```
 
 Semantic execution requires `JSCPD_SEMANTIC_API_KEY` in the environment and sends

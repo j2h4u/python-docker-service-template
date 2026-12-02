@@ -27,7 +27,7 @@ fi
 
     for _ in range(2):
         result = subprocess.run(
-            ["just", "runtime-smoke"], cwd=root, env=env, capture_output=True, text=True, check=False, timeout=15
+            ["just", "gate-runtime-smoke"], cwd=root, env=env, capture_output=True, text=True, check=False, timeout=15
         )
         assert result.returncode == (23 if failed_command else 0), result.stderr
 

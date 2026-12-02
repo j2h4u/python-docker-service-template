@@ -10,13 +10,13 @@ Use mutation testing to audit whether tests actually detect behavioral changes,
 not just whether code was executed. The template uses `mutmut` as the default
 tool because it is current on modern Python, works naturally with pytest, keeps
 incremental state in `mutants/`, and can run with bounded parallelism through
-`just mutation-check`. The recipe exports mutmut's CI/CD JSON statistics and
+`just check-mutation`. The recipe exports mutmut's CI/CD JSON statistics and
 fails on survived mutants, mutants with no tests, suspicious results, timeouts,
 interrupted runs, and segfaults. The default config re-runs mutants when
 dependency or config files change so a gate does not pass on stale cached
 results. Keep mutation testing in the slow lane: run it before releases, for
 mature modules, after important test refactors, and during QA audits. Do not
-wire it into `just check`; mutation testing is intentionally more expensive than
+wire it into `just gate-static`; mutation testing is intentionally more expensive than
 static analysis and CRAP.
 
 ## Goals
@@ -84,25 +84,12 @@ When triaging survivors:
 6. Stop when remaining survivors are all justified as equivalent or
    not-worth-testing — do not write a test for every micro-edge case
 
-## Baselines and the ratchet gate
+## Baselines in existing projects
 
-A baseline records the current survivor count; the ratchet gate
-(`just mutation-check`) fails if new survivors appear. This prevents
-regressions while allowing gradual improvement.
-
-Workflow for a new project:
-1. Run `just mutation-check` — it will fail because no baseline exists
-2. Triage survivors: fix critical gaps, justify the rest
-3. Run `just mutation-baseline` to record the current state
-4. From now on, `just mutation-check` passes only if survivor count
-   does not increase
-5. Over time, as you strengthen tests and suppress equivalents,
-   refresh the baseline downward
-
-The baseline is a tool, not a goal. Do not keep it at zero artificially
-by excluding everything from mutation. Do not suppress mutants without
-understanding why they survive. The point is to have confidence that
-your critical logic is well-tested, not to achieve a number.
+`just check-mutation` rejects surviving mutants and does not use a baseline.
+Start with this rule on new code. If an existing project needs a temporary
+ratchet for inherited survivors, configure it in that project and define when
+to remove it. Do not hide survivors by broadly excluding business logic.
 
 Timeouts should be investigated separately: they can mean the mutant
 created an infinite wait, but they can also reveal that the selected
