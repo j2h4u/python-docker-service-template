@@ -140,11 +140,6 @@ gate-integration:
 report-coverage:
     uv run pytest --cov=src/template_service --cov-report=term-missing
 
-# Human CRAP report over the fast unit lane.
-[group("Reports")]
-report-crap:
-    uv run pytest -m "not integration and not slow" --cov=src/template_service --cov-report=term-missing --crap --crap-threshold=30 --crap-top-n=30
-
 # Independent Radon CC <= 10 and CRAP <= 30 from one covered fast test run.
 [group("Gates")]
 gate-crap:
