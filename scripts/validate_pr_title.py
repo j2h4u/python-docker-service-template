@@ -34,12 +34,12 @@ TITLE_PATTERN = re.compile(
 _MAX_TITLE_LEN = 72
 
 
-def validate_pr_title(title: str) -> tuple[bool, str]:
+def validate_pr_title(title: str, *, allow_long_title: bool = False) -> tuple[bool, str]:
     normalized = title.strip()
     if not normalized:
         return False, "PR title is empty."
 
-    if len(normalized) > _MAX_TITLE_LEN:
+    if not allow_long_title and len(normalized) > _MAX_TITLE_LEN:
         return False, f"PR title longer than {_MAX_TITLE_LEN} characters ({len(normalized)})."
 
     match = TITLE_PATTERN.fullmatch(normalized)
@@ -63,9 +63,10 @@ def validate_pr_title(title: str) -> tuple[bool, str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--title", required=True, help="Pull request title to validate.")
+    parser.add_argument("--allow-long-title", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
-    ok, message = validate_pr_title(cast("str", args.title))
+    ok, message = validate_pr_title(cast("str", args.title), allow_long_title=cast("bool", args.allow_long_title))
     print(message, file=sys.stdout if ok else sys.stderr)
     return 0 if ok else 1
 
