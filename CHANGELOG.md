@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.5.0](https://github.com/j2h4u/python-docker-service-template/compare/v0.4.1...v0.5.0) (2026-12-03)
+
+
+### Features
+
+* **qa:** organize verification and advisory reports ([c2b35e7](https://github.com/j2h4u/python-docker-service-template/commit/c2b35e77b5aede5a2b13e6da131f26771aeb2cf8))
+
+
+### Fixes
+
+* **ci:** classify PR changes and accept Dependabot titles ([#69](https://github.com/j2h4u/python-docker-service-template/issues/69)) ([2ce7610](https://github.com/j2h4u/python-docker-service-template/commit/2ce76107e9d6effbbea0e8f1892047a6e21dc753))
+
+
+### Maintenance
+
+* **qa:** remove duplicate pytest-crap report ([#70](https://github.com/j2h4u/python-docker-service-template/issues/70)) ([cdfa3d2](https://github.com/j2h4u/python-docker-service-template/commit/cdfa3d2754130f2e21b55c336fe33f1d5d6385dc))
+
+
+### CI
+
+* **deps:** update QA dependencies and GitHub Actions ([#71](https://github.com/j2h4u/python-docker-service-template/issues/71)) ([275eaab](https://github.com/j2h4u/python-docker-service-template/commit/275eaaba65fe6366475c55cdf18292c6781de253))
+
+
+### Documentation
+
+* add efficient survivor-killing strategy to mutation methodology ([5abcafc](https://github.com/j2h4u/python-docker-service-template/commit/5abcafc0f3ba068f1d30b34f8ffb94313d3bf4e0))
+* add efficient survivor-killing strategy to mutation methodology ([8bd62ab](https://github.com/j2h4u/python-docker-service-template/commit/8bd62ab7fb866bedd32286b2ba2aa2c3e78c71f2))
+* align mutation methodology with industry best practices ([009cd2e](https://github.com/j2h4u/python-docker-service-template/commit/009cd2e77e7db03ba5c3f33b33f250aa9c150636))
+* align mutation methodology with industry best practices ([8c7e65a](https://github.com/j2h4u/python-docker-service-template/commit/8c7e65ac33078debe35f942ae02fa0385e698971))
+* **qa:** map hard gates and advisory indicators ([c2b35e7](https://github.com/j2h4u/python-docker-service-template/commit/c2b35e77b5aede5a2b13e6da131f26771aeb2cf8))
+* restore zero-survivors goal for mutation testing ([18a916e](https://github.com/j2h4u/python-docker-service-template/commit/18a916e5f14ae70cabbf03b25a96dcba0ebcccd6))
+* restore zero-survivors goal, remove pragmatic-goals excuse ([7b19aa5](https://github.com/j2h4u/python-docker-service-template/commit/7b19aa5de0e8cbfdd9ea9dc5816aef375c5199a5))
+
 ## [0.4.1](https://github.com/j2h4u/python-docker-service-template/compare/v0.4.0...v0.4.1) (2026-11-16)
 
 
