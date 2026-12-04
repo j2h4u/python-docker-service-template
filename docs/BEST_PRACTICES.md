@@ -106,6 +106,8 @@ Local and CI verification must share the same command surface. CI should call
   for every production function. It runs the fast unit lane with coverage once
   and evaluates both limits from the same function metrics.
 - Coverage is measured as CRAP input, not as a standalone blocking floor.
+  Validate the underlying statement and covered-line counts as integers in a
+  valid range, and report the affected file and function when they are invalid.
 - `just gate-integration` checks installed QA tools and command wiring through
   isolated offline fixtures. It is included in `just gate-full` and the CI test job.
 - `just check-mutation` is the slow mutation-testing gate for test-suite
@@ -165,6 +167,9 @@ CRAP equal to CC, so CRAP <= 30 alone still allows CC 30. Enforce CC <= 10 as
 well; do not compute a second function inventory or repeat covered tests to do
 so. The limits are explicit in the shared `gate-crap` recipe, used locally
 and in CI.
+
+Only consider a separate early Radon check when measurement shows an actionable
+time saving; do not add a duplicate scan by default.
 
 Enable Ruff's native `S` security rules in the main lint pass. Dependency audits
 and CodeQL do not replace these cheap checks for unsafe source constructs.
@@ -250,9 +255,13 @@ slow lane for backend matrices, statistical tests, live integrations, and soak
 checks. `gate-crap` should collect coverage from the same fast lane, not from
 slow or live tests. Add focused tests only when a concrete behavior or risk
 requires them; do not mechanically expand tests to duplicate gate validation.
-Docs-only changes should not spend CI on runtime-affecting gates. On protected
-branches, keep a lightweight required aggregate check for pull requests so
-docs-only PRs still have an explicit merge signal while heavy jobs are skipped.
+If measured runtime or memory pressure justifies sharding the fast lane, use
+the same supported Python version and deterministic, nonoverlapping shards.
+Validate each raw branch-coverage artifact, combine them once, and run CRAP once
+on the combined result. Do not add a duplicate default matrix or memory wrapper.
+Docs-only changes should not spend CI on runtime-affecting gates. Keep the
+aggregate status on every PR and qualifying push; docs-only pushes are filtered
+by the workflow, while docs-only PRs retain the final status for branch protection.
 Do not schedule full CI just to prove the repository is still quiet. Full gates
 should run on pull requests, on pushes to `main` that touch code/runtime/config,
 and on explicit manual dispatch. Keep background security workflows rare:
@@ -328,21 +337,16 @@ If Vulture needs exceptions, prefer an explicit reviewed whitelist file over
 lowering the confidence threshold globally. A whitelist makes false positives
 auditable without weakening dead-code detection everywhere.
 
-Workflow actions and container images must not use floating references. Full
-action versions or SHAs are acceptable; floating refs such as `main`, `master`,
-or major-only tags are not. Container images must use explicit non-floating tags
-or digests, and local Compose images should use clear local tags.
-Check both mapping-style workflow calls (`uses:`) and normal step list calls
-(`- uses:`); a pin policy that misses either form is not a real supply-chain
-gate.
+Pin external actions and reusable workflows to immutable 40-character commit
+SHAs, with version comments for Dependabot. Pin external container images to
+sha256 digests. Check workflow calls in both mapping and step-list forms, and
+image references in root and deployment paths. Account for local builds and
+Docker build-stage references separately; they are not external images. When an
+external image is used only by `COPY --from`, expose it as a digest-pinned named
+`FROM` stage so Dependabot can track it.
 
-Disable persisted checkout credentials by default:
-
-```yaml
-- uses: actions/checkout@v7.0.1
-  with:
-    persist-credentials: false
-```
+Disable persisted checkout credentials by default: set
+`persist-credentials: false` on checkout steps, alongside the immutable pin.
 
 Enable credentials only for jobs that intentionally push, tag, or update
 repository content.
@@ -427,6 +431,7 @@ one-shot CLI health command, or a read-only protocol check against a temporary
 runtime directory.
 
 Python packages should also have a packaging smoke gate. Build the wheel,
+constraining build dependencies to locked inputs while retaining isolation, then
 install it into an isolated virtual environment using the locked runtime
 constraints, and run the installed entrypoint from an empty directory outside
 the checkout. Clear `PYTHONPATH`, `PYTHONHOME` and `VIRTUAL_ENV` for those smoke
@@ -449,6 +454,11 @@ the changelog owner. A conflicting tag or unpublished draft is an error, never
 a reason to move a tag or silently claim publication. Successful publication
 transitions the normal `autorelease: pending` label to `autorelease: tagged`.
 Publication-blocked warnings must be resolved before claiming a release.
+
+Other repositories may reuse PR verification only when there are no post-merge
+publish jobs or other consumers requiring their own push verification, and they
+can prove the merged tree exactly matches the tested tree. This template keeps
+the exact release merge SHA push-CI requirement described above.
 
 Do not clone or monkeypatch upstream release internals to implement this policy.
 When importing QA into an established project, preserve its

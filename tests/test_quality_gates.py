@@ -11,19 +11,23 @@ def test_supply_chain_pin_check_rejects_dash_uses_steps(tmp_path: Path) -> None:
     workflow_dir = tmp_path / ".github" / "workflows"
     workflow_dir.mkdir(parents=True)
     (workflow_dir / "ci.yml").write_text(
-        """
+        f"""
 name: CI
 jobs:
   test:
     steps:
       - uses: example/action@main
+      - uses: example/action@v1.2.3
+      - uses: example/action@{"a" * 39}
+      - uses: example/action@{"b" * 40}
 """,
         encoding="utf-8",
     )
 
     errors = _check_action_refs(tmp_path)
 
-    assert any("example/action@main" in error for error in errors)
+    assert len(errors) == 3
+    assert all(any(f"example/action@{ref}" in error for error in errors) for ref in ("main", "v1.2.3", "a" * 39))
 
 
 def test_supply_chain_pin_check_rejects_quoted_uses_refs(tmp_path: Path) -> None:
@@ -45,12 +49,28 @@ jobs:
     assert any("example/action@main" in error for error in errors)
 
 
-def test_supply_chain_pin_check_rejects_platform_qualified_from(tmp_path: Path) -> None:
-    (tmp_path / "Dockerfile").write_text("FROM --platform=$BUILDPLATFORM python:latest AS builder\n", encoding="utf-8")
+def test_supply_chain_pin_check_validates_container_references(tmp_path: Path) -> None:
+    deploy = tmp_path / "deploy"
+    deploy.mkdir()
+    (tmp_path / "Dockerfile").write_text(
+        "FROM --platform=$BUILDPLATFORM python:3.15-slim AS mutable\nFROM python@sha256:abcd AS short\n",
+        encoding="utf-8",
+    )
+    (deploy / "Dockerfile").write_text(
+        f"FROM python@sha256:{'a' * 64} AS build-stage\n"
+        "FROM scratch\nCOPY --from=build-stage /a /a\nCOPY --from=0 /b /b\n"
+        "COPY --from=external /c /c\n",
+        encoding="utf-8",
+    )
+    (deploy / "compose.yaml").write_text("services:\n  app:\n    image: external:1.2.3\n", encoding="utf-8")
 
     errors = _check_container_refs(tmp_path)
 
-    assert any("python:latest" in error for error in errors)
+    assert len(errors) == 4
+    assert all(
+        any(image in error for error in errors)
+        for image in ("python:3.15-slim", "python@sha256:abcd", "external;", "external:1.2.3")
+    )
 
 
 def test_crap_gate_rejects_empty_function_metrics(tmp_path: Path) -> None:

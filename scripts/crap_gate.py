@@ -75,7 +75,7 @@ def _expect_str(value: object, context: str) -> str:
 
 
 def _expect_int(value: object, context: str) -> int:
-    if not isinstance(value, int):
+    if not isinstance(value, int) or isinstance(value, bool):
         raise ValueError(context)
     return value
 
@@ -193,14 +193,16 @@ def _metric_for_function(
         f"coverage data for {relative_path}::{qualname} has no summary object",
     )
     num_statements = _expect_int(
-        summary["num_statements"],
+        summary.get("num_statements"),
         f"coverage summary for {relative_path}::{qualname} has invalid num_statements",
     )
     covered_lines = _expect_int(
-        summary["covered_lines"],
+        summary.get("covered_lines"),
         f"coverage summary for {relative_path}::{qualname} has invalid covered_lines",
     )
-    coverage_fraction = 1.0 if num_statements <= 0 else covered_lines / num_statements
+    if not 0 <= covered_lines <= num_statements:
+        raise ValueError(f"coverage summary for {relative_path}::{qualname} has inconsistent line counts")
+    coverage_fraction = 1.0 if num_statements == 0 else covered_lines / num_statements
     crap = (block.complexity**2) * ((1 - coverage_fraction) ** 3) + block.complexity
     return FunctionMetric(
         key=f"{relative_path}::{qualname}",
