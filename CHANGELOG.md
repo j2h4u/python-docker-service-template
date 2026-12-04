@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.2...v0.5.3) (2026-12-04)
+
+
+### Fixes
+
+* **qa:** restore dependency audit on Python 3.15 ([#76](https://github.com/j2h4u/python-docker-service-template/issues/76)) ([f5e0c0c](https://github.com/j2h4u/python-docker-service-template/commit/f5e0c0c6b816aad6120ac98bc216419d8366abff))
+
 ## [0.5.2](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.1...v0.5.2) (2026-12-04)
 
 
