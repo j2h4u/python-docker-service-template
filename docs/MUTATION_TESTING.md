@@ -81,8 +81,8 @@ When triaging survivors:
 3. Add assertions for every unchecked field
 4. Re-run mutation testing on that function only to verify
 5. Only then move to the next function cluster
-6. Stop when remaining survivors are all justified as equivalent or
-   not-worth-testing — do not write a test for every micro-edge case
+6. Explicitly exclude proven equivalent mutants using the supported mutation
+   configuration, then rerun the strict gate; triage does not waive zero survivors
 
 ## Baselines in existing projects
 

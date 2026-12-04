@@ -29,12 +29,7 @@ so later agents can see what was already adapted.
 - [ ] Search for leftover template names:
   `rg "python-docker-service-template|template_service|template-service|Python Docker Service Template"`.
 - [ ] Decide whether the project ships in Docker.
-- [ ] If it does not use Docker, remove `Dockerfile`, `docker-compose.yml`,
-  `.dockerignore`, Docker Just recipes, `tests/test_runtime_smoke.py`, Docker
-  CI jobs, Docker from this README's requirements and agent instructions, and
-  Docker-only dependencies in `gate-full` and the aggregate CI job's `needs`.
-  Keep Python QA, dependency, security, and release gates, and retain or add
-  the service-appropriate runtime smoke.
+- [ ] If it does not use Docker, follow the [non-Docker adaptation checklist](docs/BEST_PRACTICES.md#docker-build-context).
 - [ ] Delete or rewrite `docs/meta/`; it describes this template repository,
   not the generated project.
 - [ ] Review `tach.toml` and import-linter contracts after the first real
@@ -51,8 +46,8 @@ so later agents can see what was already adapted.
 - [ ] Where supported, configure strict protection of `main` to require `ci`,
   `Analyze Python`, and `pr-release-contract`; preserve existing stronger rules.
   Use squash merges and the PR title as the squash subject.
-- [ ] Confirm GitHub Actions may create pull requests, then approve the first
-  release-please PR workflow run if GitHub asks for write-user approval.
+- [ ] Confirm GitHub Actions may create pull requests, then approve each
+  release-please PR workflow run when GitHub asks for write-user approval.
 - [ ] Keep `AGENTS.md` intact unless the gate policy changes deliberately.
 
 ## Upgrade An Existing Project
@@ -94,9 +89,10 @@ CC <= 10 and CRAP <= 30 limits from one covered fast unit run, offline
 integration tests, a locked dependency vulnerability audit, and runtime
 smoke. The runtime smoke validates Docker/Compose and builds the image.
 
-CI uses the same component gates for code-affecting changes, split into
-separate jobs: `gate-static`, `gate-crap`, `gate-integration`, `gate-deps-vuln`,
-and `gate-runtime-smoke`. The independent `pr-release-contract` job checks PR
+CI uses the same component gates for code-affecting changes, split into four
+jobs: `quality` runs `gate-static`, `test` runs `gate-crap` and
+`gate-integration`, `deps-audit` runs `gate-deps-vuln`, and `runtime-smoke`
+runs `gate-runtime-smoke`. The independent `pr-release-contract` job checks PR
 metadata. Documentation-only PRs receive the classifier and required statuses
 without heavyweight jobs; title/body-only edits run only the metadata check.
 Code updates trigger CI and CodeQL. After retargeting a PR to `main`, if checks
