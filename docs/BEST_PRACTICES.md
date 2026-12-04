@@ -262,9 +262,13 @@ on the combined result. Do not add a duplicate default matrix or memory wrapper.
 Docs-only changes should not spend CI on runtime-affecting gates. Docs-only
 pushes are filtered; docs-only PRs still run the classifier and produce required
 statuses. A PR title/body-only edit runs only the independent lightweight
-`pr-release-contract` job, without rerunning CI or CodeQL. Code and target-base
-edits run relevant checks. Group push CI by SHA so release publication checks
-the exact candidate rather than reusing another commit's result.
+`pr-release-contract` job: CI and CodeQL must not subscribe to `edited`, since
+a later skipped suite can discard an existing required result. Code updates
+trigger both workflows. After retargeting to `main`, if current-base checks are
+missing, reopen the PR or mark it ready for review from draft to start real CI
+and CodeQL checks; strict protection waits for those results. Group push CI by
+SHA so release publication checks the exact candidate rather than reusing
+another commit's result.
 Do not schedule full CI just to prove the repository is still quiet. Full gates
 should run on pull requests, on pushes to `main` that touch code/runtime/config,
 and on explicit manual dispatch. Keep background security workflows rare:

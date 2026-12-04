@@ -9,15 +9,14 @@ on:
       - "**/*.md"
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review]
   schedule:
     - cron: "27 7 1 * *"
   workflow_dispatch:
 
 jobs:
   analyze:
-    name: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && !github.event.changes.base.ref.from && 'CodeQL not requested' || 'Analyze Python' }}
-    if: github.event_name != 'pull_request' || github.event.action != 'edited' || github.event.changes.base.ref.from
+    name: Analyze Python
     runs-on: ubuntu-latest
     permissions:
       actions: read

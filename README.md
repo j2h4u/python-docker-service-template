@@ -99,7 +99,9 @@ separate jobs: `gate-static`, `gate-crap`, `gate-integration`, `gate-deps-vuln`,
 and `gate-runtime-smoke`. The independent `pr-release-contract` job checks PR
 metadata. Documentation-only PRs receive the classifier and required statuses
 without heavyweight jobs; title/body-only edits run only the metadata check.
-Code and target-base changes run the relevant CI and CodeQL checks.
+Code updates trigger CI and CodeQL. After retargeting a PR to `main`, if checks
+for the current base are missing, reopen it or mark it ready for review from
+draft to start those checks; strict protection waits for real results.
 
 **Advisory design report:** Run `just report-fitness` after the applicable hard gates
 pass. It writes production code and architecture indicators to

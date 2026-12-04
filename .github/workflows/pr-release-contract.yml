@@ -17,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Notice base retarget
+        if: github.event.action == 'edited' && github.event.changes.base.ref.from
+        run: echo '::notice::Reopen or mark ready to trigger CI and CodeQL if they have not run against the current base.'
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
