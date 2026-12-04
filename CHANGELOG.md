@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.2](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.1...v0.5.2) (2026-12-04)
+
+
+### Fixes
+
+* **ci:** isolate PR metadata and retain push checks per commit ([a720fb3](https://github.com/j2h4u/python-docker-service-template/commit/a720fb37975578856b98eb597074a5e0ee0d3043))
+* **qa:** align the template on Python 3.14 ([a720fb3](https://github.com/j2h4u/python-docker-service-template/commit/a720fb37975578856b98eb597074a5e0ee0d3043))
+
+
+### Documentation
+
+* refresh clone, mutation, and repository bootstrap guidance ([a720fb3](https://github.com/j2h4u/python-docker-service-template/commit/a720fb37975578856b98eb597074a5e0ee0d3043))
+
 ## [0.5.1](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.0...v0.5.1) (2026-12-04)
 
 
