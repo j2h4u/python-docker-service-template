@@ -59,8 +59,15 @@ jobs:
           queries: security-extended
 
       - name: Perform CodeQL Analysis
+        id: analyze
         if: steps.code-scanning.outputs.enabled == 'true'
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:python"
           upload: ${{ steps.code-scanning.outputs.upload }}
+
+      - name: Require uploaded CodeQL analysis
+        if: steps.code-scanning.outputs.upload == 'always'
+        env:
+          SARIF_ID: ${{ steps.analyze.outputs['sarif-id'] }}
+        run: test -n "${SARIF_ID}" || (echo "::error::CodeQL analysis was not uploaded" && exit 1)

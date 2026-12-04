@@ -162,8 +162,8 @@ check-mutation children="4":
 # Validate Docker and Compose files without running the service.
 [group("Gates")]
 gate-docker-config:
-    docker compose config --quiet
-    docker build --check .
+    timeout --signal=TERM --kill-after=5s 30s docker compose config --quiet
+    timeout --signal=TERM --kill-after=5s 120s docker build --check .
 
 # Build the Docker image.
 [group("Operations")]
@@ -183,15 +183,24 @@ gate-runtime-smoke: gate-docker-config
     project="python-docker-service-template-smoke-$$-${RANDOM}"
     cleanup() {
         status="$1"
+        trap - EXIT INT TERM
         if [ "$status" -ne 0 ]; then
-            docker compose -p "$project" ps || true
-            docker compose -p "$project" logs --no-color --timestamps --tail=200 || true
+            timeout --signal=TERM --kill-after=5s 30s docker compose -p "$project" ps || true
+            timeout --signal=TERM --kill-after=5s 30s docker compose -p "$project" logs --no-color --timestamps --tail=200 || true
         fi
-        docker compose -p "$project" down -v --remove-orphans --rmi local || true
+        if ! timeout --signal=TERM --kill-after=5s 120s docker compose -p "$project" down -v --remove-orphans --rmi local; then
+            printf 'Failed to clean up Docker project %s.\n' "$project" >&2
+            if [ "$status" -eq 0 ]; then
+                status=1
+            fi
+        fi
+        exit "$status"
     }
     trap 'cleanup "$?"' EXIT
-    docker compose -p "$project" up -d --build --force-recreate --remove-orphans --wait --wait-timeout 90
-    docker compose -p "$project" exec -T python-docker-service-template template-service health
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    timeout --signal=TERM --kill-after=5s 600s docker compose -p "$project" up -d --build --force-recreate --remove-orphans --wait --wait-timeout 90
+    timeout --signal=TERM --kill-after=5s 30s docker compose -p "$project" exec -T python-docker-service-template template-service health
 
 # Full local gate for agents before claiming completion.
 [group("Gates")]
