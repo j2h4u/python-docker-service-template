@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.5](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.4...v0.5.5) (2026-12-04)
+
+
+### Maintenance
+
+* **deps:** update development filelock to 4.3.3 ([#81](https://github.com/j2h4u/python-docker-service-template/issues/81)) ([215ffc6](https://github.com/j2h4u/python-docker-service-template/commit/215ffc678c286bb6ac4affde68007733ba9b44d9))
+
 ## [0.5.4](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.3...v0.5.4) (2026-12-04)
 
 
