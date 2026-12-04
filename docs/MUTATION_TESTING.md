@@ -113,10 +113,9 @@ behavior.
 ## CPU priority
 
 Mutation runs are long and CPU-bound. Run them at the lowest scheduler
-priority (`nice -n 19`) and idle I/O class (`ionice -c 3`) so they take
-free CPU and I/O bandwidth but immediately yield when production
-workloads or interactive processes need the resources. The Justfile
-recipes already apply both; keep them when adapting.
+priority (`nice -n 19`) to yield CPU to production workloads and interactive
+processes. The Justfile recipe applies this CPU priority; it does not set an
+I/O scheduling class.
 
 ## Cache and upgrades
 
@@ -125,6 +124,5 @@ stale modules then poison test collection with imports of names that no longer
 exist. Wipe `mutants/` after removing or renaming modules since the last run;
 mutmut rebuilds its stats cheaply. Mutmut minor upgrades can also multiply the
 number of generated mutants — a patch bump once tripled the count on a real
-project. Compare result classes, not raw totals, across upgrades, and refresh
-the baseline through the dedicated recipe only after validating the new run
-end to end.
+project. Compare result classes, not raw totals, across upgrades, and validate
+the new run end to end. The template has no baseline refresh recipe.

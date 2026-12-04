@@ -259,9 +259,12 @@ If measured runtime or memory pressure justifies sharding the fast lane, use
 the same supported Python version and deterministic, nonoverlapping shards.
 Validate each raw branch-coverage artifact, combine them once, and run CRAP once
 on the combined result. Do not add a duplicate default matrix or memory wrapper.
-Docs-only changes should not spend CI on runtime-affecting gates. Keep the
-aggregate status on every PR and qualifying push; docs-only pushes are filtered
-by the workflow, while docs-only PRs retain the final status for branch protection.
+Docs-only changes should not spend CI on runtime-affecting gates. Docs-only
+pushes are filtered; docs-only PRs still run the classifier and produce required
+statuses. A PR title/body-only edit runs only the independent lightweight
+`pr-release-contract` job, without rerunning CI or CodeQL. Code and target-base
+edits run relevant checks. Group push CI by SHA so release publication checks
+the exact candidate rather than reusing another commit's result.
 Do not schedule full CI just to prove the repository is still quiet. Full gates
 should run on pull requests, on pushes to `main` that touch code/runtime/config,
 and on explicit manual dispatch. Keep background security workflows rare:
@@ -285,6 +288,10 @@ hardlink mode so virtual environments are fast and disk-efficient:
 export UV_LINK_MODE=hardlink
 uv sync --locked
 ```
+
+For this template, keep local `.python-version`, CI and the Docker runtime smoke
+on Python 3.14. Pin the Docker image to a compatible OCI digest when updating it.
+Existing projects retain their supported runtime unless migration is in scope.
 
 If `.venv` was created before hardlink mode was enabled, recreate it instead of
 trying to repair it in place:
@@ -351,11 +358,10 @@ Disable persisted checkout credentials by default: set
 Enable credentials only for jobs that intentionally push, tag, or update
 repository content.
 
-CI should classify documentation-only changes explicitly instead of hiding them
-behind workflow-level `paths-ignore`. A small change classifier keeps the final
-aggregate job visible on every PR/push while skipping expensive code gates only
-when the changed files are genuinely documentation or template-maintainer
-metadata.
+CI should classify PR changes explicitly. The aggregate `ci` job remains
+visible for docs-only PRs while expensive code gates are skipped; docs-only
+pushes are filtered at workflow level. Pure PR metadata edits run only the
+independent release-contract check.
 
 For private repositories, remember that GitHub-hosted runner minutes are billed
 per job and rounded up. Splitting gates into many parallel jobs improves signal
@@ -516,6 +522,10 @@ Run this from the new repository checkout:
 ```bash
 REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 
+if ! gh label list --limit 1000 --json name --jq 'any(.[]; .name == "dependencies")' | grep -qx true; then
+  gh label create dependencies --description "Dependency updates" --color 0366d6
+fi
+
 gh api -X PUT "repos/$REPO/vulnerability-alerts" --silent
 gh api -X PUT "repos/$REPO/automated-security-fixes" --silent
 
@@ -567,13 +577,14 @@ not replace checking that the runs completed successfully. Read back the run
 conclusions and repository settings before marking the checklist done. Alert
 counts answer "what did the scanner find?", not "did the scanner run?".
 
-Set the merge and protection policy explicitly. Enable squash merges, disable
-merge commits if the project does not need them, configure the squash commit
-subject to use the PR title, and protect `main` with the aggregate `ci` check as
-required. Avoid making path-filtered workflows such as dependency review the only
-required check, because skipped workflow-level checks can leave documentation
-PRs pending. If a ruleset is preferred over classic branch protection, document
-the exact rule name in the generated repository README.
+The label is required by `.github/dependabot.yml`; the command preserves it if
+it already exists. Set the merge and protection policy explicitly. Enable squash
+merges, configure the squash commit subject to use the PR title, and, where
+supported, protect `main` strictly with `ci`, `Analyze Python`, and the separate
+`pr-release-contract` required. Preserve stronger existing policies; inspect
+them before changing an existing repository. Avoid making path-filtered workflows
+such as dependency review the only required check. If a ruleset is preferred over
+classic branch protection, document its exact name in the generated README.
 
 Release-please creates or updates release PRs through GitHub automation. Current
 GitHub behavior can require a write-access user to approve workflow runs created
