@@ -226,6 +226,9 @@ module dependency graph, can require every edge to be explicit, can forbid
 cycles, can treat `TYPE_CHECKING` imports as real coupling, and with
 `exact = true` fails when a declared dependency is no longer used. That makes
 the architecture file both a gate and a living map, not a loose set of examples.
+Both tools intentionally cover the same small sample boundary in this template.
+On adoption, keep both installed and add named semantic contracts for meaningful
+boundaries beyond the graph rules, rather than duplicating checks.
 
 A fresh project should keep `tach.toml` small but real: define the current
 layers, set `root_module = "forbid"`, keep `layers_explicit_depends_on = true`,
@@ -379,11 +382,17 @@ container equivalent of a strict allowlist, not as a growing blacklist of local
 artifacts.
 
 Docker is a default layer in this template, not a requirement for every project
-created from it. For non-Docker services, remove `Dockerfile`, Compose and
-`.dockerignore` files, Docker Just recipes, `tests/test_runtime_smoke.py`,
-Docker from README requirements and agent instructions, Docker-only
-dependencies in `gate-full`, Docker CI jobs and their entries in the aggregate
-`ci` job's `needs`, and Docker-only requirements in one deliberate adaptation.
+created from it. For non-Docker services, adapt these together:
+
+- Remove `Dockerfile`, Compose and `.dockerignore` files, Docker Just recipes,
+  `tests/test_runtime_smoke.py`, and Docker references in README requirements
+  and agent instructions.
+- Remove the Docker smoke dependency from `gate-full` and references to
+  `tests/test_runtime_smoke.py` in `pyproject.toml`.
+- Remove the Docker entry in `.github/dependabot.yml` and the `runtime-smoke`
+  CI job, its aggregate `ci` job `needs` entry, `SMOKE_RESULT` environment
+  variable, and result check.
+
 Keep Python QA, dependency, security and release gates, and retain or add the
 runtime smoke appropriate to the service.
 
@@ -548,21 +557,28 @@ gh api -X PATCH "repos/$REPO/code-scanning/default-setup" \
   -f state=not-configured \
   --silent || true
 
+gh api "repos/$REPO/actions/permissions"
+gh api "repos/$REPO/actions/permissions/workflow"
+```
+
+Inspect the Actions policy before opting in to workflow permissions. If Actions
+is disabled, enable it under the repository's allowed-action policy; preserve
+existing restrictions. If release-please uses the built-in token, enable GitHub
+Actions to create and approve pull requests using the
+[Actions permissions API](https://docs.github.com/en/rest/actions/permissions):
+
+```bash
 gh api -X PUT "repos/$REPO/actions/permissions/workflow" --input - <<'JSON'
 {
   "default_workflow_permissions": "read",
   "can_approve_pull_request_reviews": true
 }
 JSON
+```
 
-gh api -X PUT "repos/$REPO/actions/permissions" --input - <<'JSON'
-{
-  "enabled": true,
-  "allowed_actions": "all",
-  "can_approve_pull_request_reviews": true
-}
-JSON
+Then start the verification runs and read back the results:
 
+```bash
 gh workflow run ci.yml --ref main
 gh workflow run codeql.yml --ref main
 gh workflow run dependency-submission.yml --ref main
@@ -576,10 +592,8 @@ gh api "repos/$REPO/code-scanning/alerts?state=open&per_page=100" --jq length
 gh api "repos/$REPO/secret-scanning/alerts?state=open&per_page=100" --jq length
 ```
 
-The commands above enable security features and start verification runs; they do
-not replace checking that the runs completed successfully. Read back the run
-conclusions and repository settings before marking the checklist done. Alert
-counts answer "what did the scanner find?", not "did the scanner run?".
+Confirm the runs completed successfully and check the repository settings
+before marking the checklist done. Alert counts do not prove a scanner ran.
 
 The label is required by `.github/dependabot.yml`; the command preserves it if
 it already exists. Set the merge and protection policy explicitly. Enable squash
@@ -592,9 +606,9 @@ classic branch protection, document its exact name in the generated README.
 
 Release-please creates or updates release PRs through GitHub automation. Current
 GitHub behavior can require a write-access user to approve workflow runs created
-from bot-authored PRs. Keep that approval step in the repository bootstrap
-checklist, or replace the default token with a deliberately managed GitHub App
-token.
+from bot-authored PRs, including later release PRs. Keep that approval step in
+the repository bootstrap checklist, or replace the default token with a
+deliberately managed GitHub App token.
 
 Private repositories need an explicit security-workflow mode. Dependency Review
 and SARIF uploads require GitHub code-security entitlement on private

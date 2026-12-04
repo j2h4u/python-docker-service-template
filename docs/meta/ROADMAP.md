@@ -27,13 +27,8 @@ for reusable QA policy.
 
 ## Template Consumer Experience
 
-- Add a first-run checklist for repositories created from the template.
 - Consider a rename script for replacing `python-docker-service-template`,
   `template_service`, and `template-service`.
-- Document which files are meant to survive in generated projects and which
-  files are template-maintainer metadata.
-- Keep one template repository, but make opt-out layers explicit for projects
-  that do not use Docker.
 - Validate whether GitHub template creation has any useful hooks or limitations
   that affect cleanup guidance.
 
@@ -95,7 +90,7 @@ for reusable QA policy.
 
 ## Licensing
 
-- Keep the license model explicit: noncommercial open-source use is allowed,
-  commercial use requires a separate license or written permission.
+- Keep the license model explicit: noncommercial use is allowed under the
+  license terms; commercial use requires a separate license or written permission.
 - Revisit license wording if the repository becomes a broadly reused policy
   source or an agent skill.
