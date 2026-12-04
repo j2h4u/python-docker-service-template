@@ -21,8 +21,10 @@ explicit reviewed scope decision.
 
 ## Selected Tools And Commands
 
-Pin `pyscn==1.33.0` and `jscpd==5.4.1` as locked development tools. Both are
-native binaries distributed through Python packages. Ordinary execution needs
+Use the `pyscn` and `jscpd` development pins in `pyproject.toml` and `uv.lock`.
+Keep the deliberate executable version and schema checks in
+`scripts/clone_tools.py` aligned when upgrading. Both are native binaries
+distributed through Python packages. Ordinary execution needs
 no Node runtime, embedding model, API key or inference service. Verify supported
 platforms before declaring integration ready.
 
@@ -208,8 +210,8 @@ or exceptions.
 ## Sources
 
 - [PySCN documentation](https://docs.codescan.dev/pyscn/).
-- [Versioned clone service](https://github.com/ludo-technologies/pyscn/blob/v1.33.0/service/clone_service.go).
-- [Versioned detector](https://github.com/ludo-technologies/pyscn/blob/v1.33.0/internal/analyzer/clone_detector.go).
+- [Clone service](https://github.com/ludo-technologies/pyscn/blob/main/service/clone_service.go).
+- [Detector](https://github.com/ludo-technologies/pyscn/blob/main/internal/analyzer/clone_detector.go).
 - [jscpd baseline](https://jscpd.dev/guides/baseline) and
   [JSON reports](https://jscpd.dev/reference/reporters/json).
 - [jscpd semantic audit](https://jscpd.dev/guides/semantic-clones).

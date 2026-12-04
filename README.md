@@ -8,7 +8,7 @@ the resulting project.
 
 ## Requirements
 
-- Python 3.14
+- Python 3.14 locally, in CI, and in Docker runtime smoke
 - `uv`
 - `just`
 - Docker
@@ -48,8 +48,9 @@ so later agents can see what was already adapted.
   migrate implicitly.
 - [ ] Follow the GitHub security setup checklist in
   [Best Practices](docs/BEST_PRACTICES.md).
-- [ ] Configure branch protection or a ruleset so `main` requires the aggregate
-  `ci` check, uses squash merges, and uses the PR title as the squash subject.
+- [ ] Where supported, configure strict protection of `main` to require `ci`,
+  `Analyze Python`, and `pr-release-contract`; preserve existing stronger rules.
+  Use squash merges and the PR title as the squash subject.
 - [ ] Confirm GitHub Actions may create pull requests, then approve the first
   release-please PR workflow run if GitHub asks for write-user approval.
 - [ ] Keep `AGENTS.md` intact unless the gate policy changes deliberately.
@@ -95,8 +96,12 @@ smoke. The runtime smoke validates Docker/Compose and builds the image.
 
 CI uses the same component gates for code-affecting changes, split into
 separate jobs: `gate-static`, `gate-crap`, `gate-integration`, `gate-deps-vuln`,
-and `gate-runtime-smoke`. CI adds the PR-only release-contract check and skips
-heavyweight jobs for documentation-only changes.
+and `gate-runtime-smoke`. The independent `pr-release-contract` job checks PR
+metadata. Documentation-only PRs receive the classifier and required statuses
+without heavyweight jobs; title/body-only edits run only the metadata check.
+Code updates trigger CI and CodeQL. After retargeting a PR to `main`, if checks
+for the current base are missing, reopen it or mark it ready for review from
+draft to start those checks; strict protection waits for real results.
 
 **Advisory design report:** Run `just report-fitness` after the applicable hard gates
 pass. It writes production code and architecture indicators to
@@ -170,7 +175,8 @@ that GitHub does not reliably copy from templates.
 Full CI is event-driven: it runs for PRs and code-affecting pushes, not on a
 daily schedule. Background security automation is intentionally rare: Dependabot
 opens grouped weekly PRs, while CodeQL and OSV scheduled scans run monthly and
-can also be started manually.
+can also be started manually. Keep `.python-version`, CI, and the Docker smoke
+image on the same supported Python minor version; pin a compatible OCI digest.
 
 ## Releases
 
@@ -180,6 +186,8 @@ its latest `CI` push run on `main` succeeds. Manual dispatch uses the same check
 moving `main` cannot change the published commit. Pending or failed candidate CI
 leaves publication blocked with an explicit warning. GitHub generates release
 notes; release-please continues to own the project changelog.
+Push CI runs are grouped per SHA so publication can verify the exact candidate;
+do not reuse a different commit's result.
 
 PR titles must be releasable
 Conventional Commit subjects because squash merges use that title as the
