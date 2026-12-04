@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.4](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.3...v0.5.4) (2026-12-04)
+
+
+### Fixes
+
+* **qa:** verify smoke cleanup and CodeQL upload ([#79](https://github.com/j2h4u/python-docker-service-template/issues/79)) ([d7526f6](https://github.com/j2h4u/python-docker-service-template/commit/d7526f69fd9b3915cc93204e667c86184fc566a4))
+
+
+### Documentation
+
+* **qa:** correct template onboarding and gate guidance ([#78](https://github.com/j2h4u/python-docker-service-template/issues/78)) ([4d0da7a](https://github.com/j2h4u/python-docker-service-template/commit/4d0da7a29f93b42972ec4fc4ddfffd3b10a21d86))
+
 ## [0.5.3](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.2...v0.5.3) (2026-12-04)
 
 
