@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.6](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.5...v0.5.6) (2026-12-05)
+
+
+### Fixes
+
+* **qa:** enforce Tach public interfaces ([#83](https://github.com/j2h4u/python-docker-service-template/issues/83)) ([714a9dd](https://github.com/j2h4u/python-docker-service-template/commit/714a9ddbbdc45829a0cb0c1f60a3f386f210d0db))
+
 ## [0.5.5](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.4...v0.5.5) (2026-12-04)
 
 
