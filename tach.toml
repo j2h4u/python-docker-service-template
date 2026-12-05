@@ -16,6 +16,14 @@ layers = [
     "domain",
 ]
 
+[[interfaces]]
+from = ["template_service.core"]
+expose = ["health_status", "package_version"]
+
+[rules]
+require_ignore_directive_reasons = "error"
+unused_ignore_directives = "error"
+
 [[modules]]
 path = "template_service.cli"
 layer = "delivery"

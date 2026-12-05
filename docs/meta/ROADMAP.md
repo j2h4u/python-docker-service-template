@@ -51,8 +51,7 @@ for reusable QA policy.
 - Keep examples small enough that the template remains understandable.
 - Evaluate whether packaging smoke should move from static QA into a separate
   package job if it becomes too slow for normal iteration.
-- Add stronger Tach `visibility` / `interfaces` examples once the template has
-  enough real layers to demonstrate them without fake architecture.
+- Add Tach `visibility` or further interfaces when real boundaries justify them.
 
 ## Docker And Runtime
 
