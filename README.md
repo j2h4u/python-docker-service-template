@@ -81,8 +81,10 @@ for scope mapping, configuration conflicts, inherited debt and acceptance checks
 Run `just --list` to see commands grouped by purpose. `gate-*` recipes make up
 the default verification suite. `check-*` recipes enforce a rule on demand,
 outside that suite. `report-*` recipes surface findings for review; those
-findings are not merge requirements. Build, run, and fix commands are separate
-operations.
+findings are not merge requirements. `experiment-*` recipes are isolated,
+opt-in tools outside standard verification and the project dependency environment;
+see [Hoglint experiment](docs/BEST_PRACTICES.md#hoglint-experiment). Build, run,
+and fix commands are separate operations.
 
 `just gate-full` is the full local contract: static checks, independent Radon
 CC <= 10 and CRAP <= 30 limits from one covered fast unit run, offline

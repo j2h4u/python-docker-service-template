@@ -125,6 +125,12 @@ report-fitness:
     uv run --locked --group fitness smellcheck src --ignore SC602,SC701 --min-severity info --no-cache --fail-on error --format json > reports/fitness-smellcheck.tmp.json
     @printf 'Fitness reports: %s\n' reports/fitness-pyscn.tmp.json reports/fitness-smellcheck.tmp.json
 
+# Run an isolated, opt-in Hoglint experiment.
+[group("Experiments")]
+[positional-arguments]
+experiment-hoglint *args="--help":
+    uvx --isolated --python 3.14 --from hoglint==0.3.4 hoglint "$@"
+
 # Unit tests.
 [group("Checks on demand")]
 check-unit:

@@ -152,6 +152,18 @@ When transferring this recipe, carry its locked `fitness` dependency group
 and use the target's actual production source roots. Do not add it to
 `gate-static`, `gate-full`, or required CI.
 
+### Hoglint Experiment
+
+`just experiment-hoglint` shows help. To explore a Git repository with its own
+root `hoglint.toml`, run `just experiment-hoglint --repo ../project check --all`
+or `just experiment-hoglint --repo ../project map`. The target can be a plain
+Python project; Django is not required. See
+[Hoglint configuration](https://github.com/PostHog/hoglint#configure).
+
+The recipe runs pinned Hoglint 0.3.4 through an isolated `uvx` environment with
+Python 3.14. It is opt-in, outside standard verification and the project's
+dependency environment. The template ships no Hoglint policy or ledger.
+
 ### Hard Gate Configuration
 
 Treat the radon-backed CRAP calculation as the authoritative complexity model.
