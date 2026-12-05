@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.6...v0.6.0) (2026-12-05)
+
+
+### Features
+
+* **qa:** add opt-in QA experiments ([#85](https://github.com/j2h4u/python-docker-service-template/issues/85)) ([d4776bc](https://github.com/j2h4u/python-docker-service-template/commit/d4776bcb8e5b3fc3b02fa91a17e9aea18eb7ecf1))
+
 ## [0.5.6](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.5...v0.5.6) (2026-12-05)
 
 
