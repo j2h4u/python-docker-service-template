@@ -52,8 +52,9 @@ revision; do not overwrite the target configuration wholesale.
   the QA interpreter from the supported product runtime.
 - [ ] Adapt all source paths: Ruff/Pyright, coverage/CRAP, mutation, Deptry,
   Vulture, suppressions, clone checking, package smoke and workflow filters.
-  Build import-linter/Tach contracts from actual target boundaries. The sample
-  service's architecture and CLI health command are examples, not prescriptions.
+  Build import-linter/Tach contracts and interfaces from actual target
+  boundaries. The sample service's architecture and CLI health command are
+  examples, not prescriptions.
 - [ ] Preserve stricter typing/lint/architecture rules and reviewed target
   exceptions. Do not copy another project's suppression budgets, clone
   acceptances, mutation exclusions or debt baselines without individual review.
@@ -232,10 +233,20 @@ boundaries beyond the graph rules, rather than duplicating checks.
 
 A fresh project should keep `tach.toml` small but real: define the current
 layers, set `root_module = "forbid"`, keep `layers_explicit_depends_on = true`,
-and declare actual module edges as soon as modules appear. In a mature project,
-add `visibility`, `cannot_depend_on`, and `[[interfaces]]` rules for public
-facades and reviewed ownership boundaries. Do not use deprecated edges as a
-default; reserve them for named brownfield cleanup work with a removal plan.
+and declare actual module edges as soon as modules appear. Define a narrow
+`[[interfaces]]` rule once a real stable consumer exists, as the template does
+for the CLI's core imports. Adapt interfaces to the target project on adoption.
+Add `visibility` and `cannot_depend_on` for reviewed ownership boundaries as
+needed. Require reasons for Tach ignore directives and remove unused directives.
+Do not use deprecated edges as a default; reserve them for named brownfield
+cleanup work with a removal plan.
+
+For manual impact analysis, inspect usages and dependent modules with:
+
+```sh
+uv run tach report src/template_service/core.py --usages
+uv run tach map --direction dependents --closure src/template_service/core.py
+```
 
 Use pytest markers to keep the existing fast and offline lanes distinct:
 
