@@ -15,9 +15,9 @@ template-service = "template_service.cli:app"
 [build-system]
 requires = [
     "hatchling==1.33.0",
-    "packaging==26.2",
+    "packaging==26.4",
     "pathspec==1.1.1",
-    "pluggy==1.6.0",
+    "pluggy==1.7.0",
     "tomlkit==0.15.3",
     "trove-classifiers==2026.9.21.13",
 ]
@@ -214,7 +214,7 @@ dev = [
     "jscpd==5.4.3",
     "mutmut>=3.8.0",
     "pip-audit>=2.10.1",
-    "pyscn==1.33.2",
+    "pyscn==1.33.4",
     "pytest>=9.1.1",
     "pytest-cov>=7",
     "pytest-xdist>=3.8.0",
