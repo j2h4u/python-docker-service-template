@@ -584,7 +584,7 @@ wheels = [
 
 [[package]]
 name = "mutmut"
-version = "3.9.0"
+version = "3.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -594,9 +594,9 @@ dependencies = [
     { name = "setproctitle" },
     { name = "textual" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/43/83/b93b33f31449e5d05dcbd4f886b233ab348c9502641e5adffebd497cd713/mutmut-3.9.0.tar.gz", hash = "sha256:2edf21298646f088d86f516b81514aa3da4f58eacd85750fba73b362daeaa64e", size = 102760, upload-time = "2026-11-28T15:10:42.283Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fe/1b/8d7cae6d549e1bf74ac55f4479efa71a294569d69c134fbaf042162d64f2/mutmut-3.10.0.tar.gz", hash = "sha256:2448fb3ce300a8d54d5e01a088f41bc573b216ab23a9f1b07a7514968e84ef14", size = 106325, upload-time = "2026-12-02T12:27:09.614Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b4/ff/7c902edc0b7a70e20872b7029cfe33c16df521bba934e986be572354510b/mutmut-3.9.0-py3-none-any.whl", hash = "sha256:4b6158a61fea77886dd9d1e879c33d7f9afdc2ea6058091f8acdd23a71cc2bea", size = 95629, upload-time = "2026-11-28T15:10:40.158Z" },
+    { url = "https://files.pythonhosted.org/packages/72/86/16480cb678138216f5aefeb3c7085f80a51c1452c331030275ed99ab7cd5/mutmut-3.10.0-py3-none-any.whl", hash = "sha256:b97a9de08e33c1548ab74abdb23c04536ed6ea11a73cea5951e05dcca24758bb", size = 99204, upload-time = "2026-12-02T12:27:08.451Z" },
 ]
 
 [[package]]
@@ -858,13 +858,13 @@ wheels = [
 
 [[package]]
 name = "pyscn"
-version = "1.33.2"
+version = "1.33.4"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6b/df/f35942974f5fd26dcf1a163c1897cca6dfb2466c0cb8ee9a86da4ec7ca1b/pyscn-1.33.2-py3-none-macosx_11_0_arm64.whl", hash = "sha256:ff19f3a7187de59e460db3475a04f89fc1c38a6efbc5b37695b7bded9c524f7f", size = 10526863, upload-time = "2026-11-08T11:28:50.148Z" },
-    { url = "https://files.pythonhosted.org/packages/9d/0f/faf9ffd4dc197118d8407c28fc3a5d1a37f99591306d25753e5c6160ab46/pyscn-1.33.2-py3-none-manylinux_2_34_aarch64.whl", hash = "sha256:b3da7b7da10021b1910b9cf1988a589c9abc0be53ca28604ae696e21ae295491", size = 10341050, upload-time = "2026-11-08T11:28:52.305Z" },
-    { url = "https://files.pythonhosted.org/packages/dc/b4/1c043da471510241eac564c1ad13f84539a273b7cb90fcb3aff27a5f69b1/pyscn-1.33.2-py3-none-manylinux_2_34_x86_64.whl", hash = "sha256:69ad1603d50d6ebbe931bfa0ddf558cb131028f3b6421e32fc0c72c987bfc6b5", size = 11528882, upload-time = "2026-11-08T11:28:54.601Z" },
-    { url = "https://files.pythonhosted.org/packages/ca/d3/146399ad4d29c142aa4a1c9194af57b35121b1166560159a3de2f089b75e/pyscn-1.33.2-py3-none-win_amd64.whl", hash = "sha256:63a49da7aa71641f517aa7687c890e8042a2857378bb4fd06d8b773a281c8348", size = 12329579, upload-time = "2026-11-08T11:28:56.355Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/1e/698ee9af42115b0c06e34fb02e97ae4d6a88c95bb24894d20e6a9cd98c6f/pyscn-1.33.4-py3-none-macosx_11_0_arm64.whl", hash = "sha256:dcde186d73c7338d06893eb1d11336a5f2e1faee01cdeca9ceb6e8c37476aa80", size = 10531492, upload-time = "2026-12-02T13:22:30.96Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/ff/e7c173a6aaf2fb6252af989c9357a6334ffa0674179a073e8036e02de6b3/pyscn-1.33.4-py3-none-manylinux_2_34_aarch64.whl", hash = "sha256:6f0943e0f31d126c68daa2729e36460ecdaf5400e3c0a5903ee83f7646a98859", size = 10345916, upload-time = "2026-12-02T13:22:32.936Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/98/4f7e9f0fc2f624afd01e24074af16b2c9f3396d0f95496d7e061f4911e96/pyscn-1.33.4-py3-none-manylinux_2_34_x86_64.whl", hash = "sha256:57fa39e2a0ab9b8c82ff2b4bb68f088d97a51bbb5e01ed6263c123a23b7a7098", size = 11538222, upload-time = "2026-12-02T13:22:34.771Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/bb/127b28c4b9aa1c2874eb3e15d82c544521f1f5a8d4c8d255795d2c69f661/pyscn-1.33.4-py3-none-win_amd64.whl", hash = "sha256:0303626932f0bdd3d9c8578452d816bdbe0c8f5acc80eb05fde0af08b2a8561b", size = 12344024, upload-time = "2026-12-02T13:22:36.623Z" },
 ]
 
 [[package]]
@@ -952,7 +952,7 @@ dev = [
     { name = "jscpd", specifier = "==5.4.3" },
     { name = "mutmut", specifier = ">=3.8.0" },
     { name = "pip-audit", specifier = ">=2.10.1" },
-    { name = "pyscn", specifier = "==1.33.2" },
+    { name = "pyscn", specifier = "==1.33.4" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7" },
     { name = "pytest-xdist", specifier = ">=3.8.0" },
