@@ -140,8 +140,10 @@ Git-ignored JSON reports for production Python:
   this report because Ruff already gates bare or swallowed exceptions and
   mutable defaults.
 
-Filter the reports by the code or design question under review, and group
-related findings before investigating their locations. A class with many
+The recipe uses `jq` to print one smellcheck row per file and rule, with the
+finding count and source lines. The raw JSON retains every finding; a group is
+not a single diagnosed problem. Filter both reports by the design question
+under review before investigating their locations. A class with many
 methods may have one cohesive responsibility; an adapter whose methods mostly
 delegate may still translate errors or protect a boundary. Change code when
 inspection identifies a concrete problem. Do not chase a clean report, a

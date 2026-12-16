@@ -118,11 +118,13 @@ report-clones *args:
 # Write optional design and maintainability reports for production code.
 [group("Reports")]
 report-fitness:
+    @command -v jq >/dev/null || { printf '%s\n' 'report-fitness requires jq.' >&2; exit 1; }
     mkdir -p reports
     rm -f -- reports/fitness-pyscn.tmp.json reports/fitness-smellcheck.tmp.json
     uv run --locked pyscn analyze --select complexity,deadcode,cbo,lcom,deps,communities --min-complexity 0 --min-severity info --min-cbo 0 --json --output - src > reports/fitness-pyscn.tmp.json
     # Ruff already blocks bare or swallowed exceptions and mutable defaults.
     uv run --locked --group fitness smellcheck src --ignore SC602,SC701 --min-severity info --no-cache --fail-on error --format json > reports/fitness-smellcheck.tmp.json
+    @jq -r 'if length == 0 then "Smellcheck: no findings." else group_by([.file, .pattern])[] | "\(.[0].file) · \(.[0].pattern): \(length) finding(s) [\(map(.line) | unique | map(tostring) | join(", "))]" end' reports/fitness-smellcheck.tmp.json
     @printf 'Fitness reports: %s\n' reports/fitness-pyscn.tmp.json reports/fitness-smellcheck.tmp.json
 
 # Run an isolated, opt-in Hoglint experiment.
