@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/j2h4u/python-docker-service-template/compare/v0.6.0...v0.7.0) (2026-12-16)
+
+
+### Features
+
+* **qa:** group smellcheck findings in fitness reports ([#93](https://github.com/j2h4u/python-docker-service-template/issues/93)) ([9ec1f8c](https://github.com/j2h4u/python-docker-service-template/commit/9ec1f8c7498a45e56d911b820a9f59b2f048297d))
+
 ## [0.6.0](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.6...v0.6.0) (2026-12-05)
 
 
