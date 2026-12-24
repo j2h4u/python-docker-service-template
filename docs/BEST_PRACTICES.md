@@ -109,6 +109,10 @@ Local and CI verification must share the same command surface. CI should call
 - Coverage is measured as CRAP input, not as a standalone blocking floor.
   Validate the underlying statement and covered-line counts as integers in a
   valid range, and report the affected file and function when they are invalid.
+- Pin `core = "sysmon"` in `[tool.coverage.run]` to use Python 3.14's built-in
+  `sys.monitoring` backend for low-overhead branch coverage. Tools that require
+  dynamic test contexts (such as Gremlins) should set `COVERAGE_CORE=ctrace`
+  only in their own subprocess environment, never globally in `pyproject.toml`.
 - `just gate-integration` checks installed QA tools and command wiring through
   isolated offline fixtures. It is included in `just gate-full` and the CI test job.
 - `just check-mutation` is the slow mutation-testing gate for test-suite

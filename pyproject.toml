@@ -157,6 +157,7 @@ per_rule_ignores = { DEP004 = ["radon"] }
 [tool.coverage.run]
 source = ["src/template_service"]
 branch = true
+core = "sysmon"
 sigterm = true
 
 [tool.coverage.report]
