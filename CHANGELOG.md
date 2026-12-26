@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.7.0](https://github.com/j2h4u/python-docker-service-template/compare/v0.6.0...v0.7.0) (2026-12-26)
+
+
+### Features
+
+* **qa:** group smellcheck findings in fitness reports ([#93](https://github.com/j2h4u/python-docker-service-template/issues/93)) ([9ec1f8c](https://github.com/j2h4u/python-docker-service-template/commit/9ec1f8c7498a45e56d911b820a9f59b2f048297d))
+
+
+### Fixes
+
+* **clone-gate:** the pins follow the lock — pyscn 1.33.4, jscpd 5.4.4 ([81b022f](https://github.com/j2h4u/python-docker-service-template/commit/81b022f8725f517273cc9c84b957516339496b95))
+
+
+### Performance
+
+* **qa:** pin coverage core to sysmon and document best practice ([#97](https://github.com/j2h4u/python-docker-service-template/issues/97)) ([ef73ff7](https://github.com/j2h4u/python-docker-service-template/commit/ef73ff74b91b95bfccc7570d2ea145027421365c))
+
+
+### CI
+
+* **deps:** bump astral-sh/uv ([3bc01f8](https://github.com/j2h4u/python-docker-service-template/commit/3bc01f8752f2fe6c9a5102b46d4ef6bc8949b594))
+* **deps:** bump astral-sh/uv from 0.11.17 to 0.14.0 in the docker-images group across 1 directory ([#91](https://github.com/j2h4u/python-docker-service-template/issues/91)) ([3bc01f8](https://github.com/j2h4u/python-docker-service-template/commit/3bc01f8752f2fe6c9a5102b46d4ef6bc8949b594))
+* **deps:** bump the github-actions group across 1 directory with 6 updates ([#95](https://github.com/j2h4u/python-docker-service-template/issues/95)) ([7c88790](https://github.com/j2h4u/python-docker-service-template/commit/7c887908a6e888478b6e569584d8baa8ae040718))
+* **deps:** bump the python-minor-patch group across 1 directory with 9 updates ([81b022f](https://github.com/j2h4u/python-docker-service-template/commit/81b022f8725f517273cc9c84b957516339496b95))
+
 ## [0.6.0](https://github.com/j2h4u/python-docker-service-template/compare/v0.5.6...v0.6.0) (2026-12-05)
 
 
