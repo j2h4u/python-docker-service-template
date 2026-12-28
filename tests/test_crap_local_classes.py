@@ -2,6 +2,7 @@ import json
 import re
 from pathlib import Path
 from textwrap import dedent
+from typing import cast
 
 import pytest
 from coverage import Coverage
@@ -22,6 +23,7 @@ def _real_coverage(tmp_path: Path, source: str) -> tuple[Path, Path]:
         measurement.stop()
     report = tmp_path / "coverage.json"
     measurement.json_report(outfile=str(report))
+    measurement.get_data().close(force=True)
     return source_root, report
 
 
@@ -140,3 +142,154 @@ def test_unmatched_function_coverage_fails(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match=r"stale\.run"):
         _function_metrics_from_report(coverage_report, source_root)
     assert crap_gate_main(["--coverage", str(report), "--src", str(source_root)]) == 1
+
+
+def test_stale_function_line_fails(tmp_path: Path) -> None:
+    source_root, report = _real_coverage(tmp_path, "def work():\n    return 1\nwork()\n")
+    data = _load_coverage_report(report)
+    functions = next(iter(data["files"].values()))["functions"]
+    functions["work"]["start_line"] = 99
+    with pytest.raises(ValueError):
+        _function_metrics_from_report(data, source_root)
+
+
+def test_duplicate_qualified_names_use_separate_line_coverage(tmp_path: Path) -> None:
+    source_root, report = _real_coverage(
+        tmp_path,
+        """
+        def work():
+            return 1
+        work()
+        def work():
+            return 2
+        """,
+    )
+    metrics = _function_metrics_from_report(_load_coverage_report(report), source_root)
+    assert [(metric.start_line, metric.coverage_fraction) for metric in metrics] == [(2, 1.0), (5, 0.0)]
+
+
+def test_excluded_function_remains_in_inventory(tmp_path: Path) -> None:
+    source_root, report = _real_coverage(
+        tmp_path,
+        """
+        def excluded():  # pragma: no cover
+            return 1
+        def included():
+            return 2
+        included()
+        """,
+    )
+    metrics = _function_metrics_from_report(_load_coverage_report(report), source_root)
+    assert {metric.key for metric in metrics} == {"worker.py::excluded", "worker.py::included"}
+
+
+def test_function_in_else_is_measured_and_missing_coverage_fails_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source_root, report = _real_coverage(
+        tmp_path,
+        """
+        if False:
+            pass
+        else:
+            def conditional():
+                return 1
+        """,
+    )
+    coverage_report = _load_coverage_report(report)
+    assert {metric.key for metric in _function_metrics_from_report(coverage_report, source_root)} == {
+        "worker.py::conditional"
+    }
+    functions = next(iter(coverage_report["files"].values()))["functions"]
+    del functions["conditional"]
+    report.write_text(json.dumps(coverage_report), encoding="utf-8")
+    assert crap_gate_main(["--coverage", str(report), "--src", str(source_root)]) == 1
+    assert "missing function metrics: worker.py::conditional" in capsys.readouterr().out
+
+
+def test_stale_report_cannot_hide_duplicate_function(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    source_root, report = _real_coverage(tmp_path, "def work():\n    return 1\nwork()\n")
+    with (source_root / "worker.py").open("a", encoding="utf-8") as source:
+        source.write(
+            "def work(value):\n"
+            "    if value == 0: return 0\n"
+            "    if value == 1: return 1\n"
+            "    if value == 2: return 2\n"
+            "    if value == 3: return 3\n"
+            "    if value == 4: return 4\n"
+            "    return value\n"
+        )
+    assert crap_gate_main(["--coverage", str(report), "--src", str(source_root)]) == 1
+    assert "missing function metrics" in capsys.readouterr().out
+
+
+def test_duplicate_empty_and_excluded_functions_are_valid(tmp_path: Path) -> None:
+    source_root, report = _real_coverage(
+        tmp_path,
+        '''
+        def work():
+            """Documentation only."""
+        def work():  # pragma: no cover
+            return 1
+        ''',
+    )
+    metrics = _function_metrics_from_report(_load_coverage_report(report), source_root)
+    assert len(metrics) == 2
+    assert all(metric.coverage_fraction == 1.0 for metric in metrics)
+
+
+@pytest.mark.parametrize("change", ["missing_line", "wrong_suffix", "duplicate", "stale_line"])
+def test_invalid_function_identity_fails(tmp_path: Path, change: str) -> None:
+    source_root, report = _real_coverage(tmp_path, "def work():\n    return 1\nwork()\ndef work():\n    return 2\n")
+    data = _load_coverage_report(report)
+    functions = next(iter(data["files"].values()))["functions"]
+    if change == "missing_line":
+        del cast(dict[str, object], functions["work"])["start_line"]
+    elif change == "wrong_suffix":
+        functions["work@99"] = functions.pop("work@4")
+    elif change == "duplicate":
+        functions["work@1"] = functions["work"]
+    else:
+        functions["work"]["start_line"] = 99
+    with pytest.raises(ValueError):
+        _function_metrics_from_report(data, source_root)
+
+
+def test_nested_duplicate_names_use_individual_real_coverage(tmp_path: Path) -> None:
+    source_root, report = _real_coverage(
+        tmp_path,
+        "def outer():\n    def inner():\n        return 1\n    return inner()\nouter()\n"
+        "def outer():\n    def inner():\n        return 2\n    return inner()\n",
+    )
+    metrics = _function_metrics_from_report(_load_coverage_report(report), source_root)
+    assert [(m.key, m.start_line, m.coverage_fraction) for m in metrics] == [
+        ("worker.py::outer", 1, 1.0),
+        ("worker.py::outer.inner", 2, 1.0),
+        ("worker.py::outer", 6, 0.0),
+        ("worker.py::outer.inner", 7, 0.0),
+    ]
+
+
+def test_property_getter_and_setter_have_separate_real_coverage(tmp_path: Path) -> None:
+    source_root, report = _real_coverage(
+        tmp_path,
+        "class Foo:\n    @property\n    def x(self):\n        return 1\n"
+        "    @x.setter\n    def x(self, value):\n        self.value = value\nFoo().x\n",
+    )
+    data = _load_coverage_report(report)
+    functions = next(iter(data["files"].values()))["functions"]
+    assert {name: functions[name]["start_line"] for name in functions if name} == {"Foo.x": 3, "Foo.x@6": 6}
+    metrics = _function_metrics_from_report(data, source_root)
+    assert [(metric.start_line, metric.coverage_fraction) for metric in metrics] == [(3, 1.0), (6, 0.0)]
+
+
+def test_deleted_source_in_report_fails_but_outside_source_is_ignored(tmp_path: Path) -> None:
+    source_root, report = _real_coverage(tmp_path, "def work():\n    return 1\nwork()\n")
+    data = _load_coverage_report(report)
+    files = data["files"]
+    entry = next(iter(files.values()))
+    files[str(tmp_path / "outside.py")] = entry
+    assert len(_function_metrics_from_report(data, source_root)) == 1
+    files[str(source_root / "deleted.py")] = entry
+    with pytest.raises(ValueError, match=r"deleted\.py"):
+        _function_metrics_from_report(data, source_root)
