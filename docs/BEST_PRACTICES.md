@@ -404,6 +404,14 @@ per job and rounded up. Splitting gates into many parallel jobs improves signal
 and speed for active PRs, but it makes scheduled no-op runs disproportionately
 expensive. Prefer event-driven gates plus rare security schedules.
 
+### Hugging Face Model Weight Updates
+
+Pin Hugging Face model weights to a full commit SHA. For Dependabot-style updates,
+use a [scheduled GitHub Actions workflow](https://github.com/j2h4u/gigaam-v4-openai/blob/089f733387ad5a86e901f89a037f9523c16895ad/.github/workflows/model-revision.yml)
+to [compare the upstream branch head with the pin](https://github.com/j2h4u/gigaam-v4-openai/blob/089f733387ad5a86e901f89a037f9523c16895ad/scripts/check_model_revision.py)
+weekly and open a PR on change.
+Check which files changed and evaluate model quality before merging.
+
 ## Docker Build Context
 
 Docker build context must be whitelist-based. Treat `.dockerignore` as the
